@@ -1,7 +1,7 @@
 import random
 
 def criarTabuleiro():
-    return [["-" for _ in range(5)] for _ in range(5)]
+    return [["■" for _ in range(5)] for _ in range(5)]
 
 def mostrarTabuleiro(tab):
     print()
@@ -20,8 +20,8 @@ def lerNumero(mensagem):
         try:
             valor = int(entrada)
 
-            if valor < 0 or valor > 4:
-                print("digite um número entre 0 e 4!")
+            if valor < 1 or valor > 5:
+                print("digite um número entre 1 e 5!")
                 continue
 
             return valor
@@ -36,8 +36,24 @@ def salvarPontuacao(nome, pontos):
 def mostrarRanking():
     try:
         with open("ranking.txt", "r") as f:
-            print("\n--- RANKING ---")
-            print(f.read())
+            linhas = f.readlines()
+
+        ranking = []
+
+        for linha in linhas:
+            partes = linha.strip().split(" - ")
+            if len(partes) == 2:
+                nome = partes[0]
+                pontos = int(partes[1])
+                ranking.append((nome, pontos))
+
+        # ordenar do maior para o menor
+        ranking.sort(key=lambda x: x[1], reverse=True)
+
+        print("\n--- RANKING ---")
+        for i, (nome, pontos) in enumerate(ranking, start=1):
+            print(f"{i}º lugar: {nome} - {pontos} pontos")
+
     except:
         print("nenhum ranking ainda.")
 
@@ -64,8 +80,8 @@ def jogar(modoADM):
 
     tab = criarTabuleiro()
 
-    tesouroLinha = random.randint(0, 4)
-    tesouroColuna = random.randint(0, 4)
+    tesouroLinha = random.randint(1, 5)
+    tesouroColuna = random.randint(1, 5)
 
     if modoADM:
         print(f"[MODO ADM] tesouro está em: ({tesouroLinha}, {tesouroColuna})")
@@ -77,10 +93,10 @@ def jogar(modoADM):
         print(f"tentativas restantes: {tentativas}")
         mostrarTabuleiro(tab)
 
-        linha = lerNumero("linha (0-4): ")
-        coluna = lerNumero("coluna (0-4): ")
+        linha = lerNumero("linha (1-5): ")
+        coluna = lerNumero("coluna (1-5): ")
 
-        if tab[linha][coluna] == "X":
+        if tab[linha-1][coluna-1] == "X":
             print("você já tentou essa posição!")
             continue
 
@@ -91,7 +107,7 @@ def jogar(modoADM):
             return
         else:
             print("errou!")
-            tab[linha][coluna] = "X"
+            tab[linha-1][coluna-1] = "X"
             tentativas -= 1
             pontos -= 20
 
@@ -101,7 +117,6 @@ def jogar(modoADM):
 
 modoADM = False
 
-# MENU
 while True:
     print("\n==== MENU ====")
     print("1 - jogar")
